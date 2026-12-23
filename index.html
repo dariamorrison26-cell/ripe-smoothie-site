@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RIPE — Fruit, at full volume</title>
+<meta name="description" content="RIPE is a smoothie bar with one rule: fruit picked ripe, blended loud, served cold. No syrups, no powders, no apologies.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23FFB53C'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sun:#FFB53C; --crimson:#E8384F; --violet:#5B3FA8; --cream:#FFF6EA;
+  --soil:#241511; --blend:#B23A67; --seam:#a49b90;
+  --disp:"Fraunces",serif; --body:"Outfit",sans-serif;
+  --ease-out:cubic-bezier(.19,1,.22,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{font-family:var(--body);background:var(--cream);color:var(--soil);overflow-x:hidden}
+::selection{background:var(--blend);color:#fff}
+
+/* ---------- header ---------- */
+.site-header{position:fixed;inset:0 0 auto 0;z-index:40;display:flex;align-items:center;justify-content:space-between;
+  padding:22px clamp(20px,4vw,54px);color:#fff;transition:color .45s}
+.site-header::before{content:"";position:absolute;inset:0 0 auto 0;height:190%;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(10,5,2,.5),rgba(10,5,2,0));opacity:1;transition:opacity .45s}
+.site-header.on-light{color:var(--soil)}
+.site-header.on-light::before{opacity:0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:currentColor}
+.brand svg{display:block;filter:drop-shadow(0 1px 8px rgba(0,0,0,.35))}
+.site-header.on-light .brand svg{filter:none}
+.main-nav{display:flex;gap:clamp(16px,3vw,38px)}
+.main-nav a{color:currentColor;text-decoration:none;font-size:14px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;
+  text-shadow:0 1px 16px rgba(0,0,0,.45);position:relative}
+.site-header.on-light .main-nav a{text-shadow:none}
+.main-nav a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:currentColor;transition:width .35s var(--ease-out)}
+.main-nav a:hover::after{width:100%}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:100;background:var(--soil);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:26px;transition:opacity .8s,visibility .8s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .word{font-family:var(--disp);font-weight:600;font-size:clamp(44px,7vw,84px);color:var(--cream);letter-spacing:.04em}
+#loader .word em{font-style:normal;color:var(--sun)}
+#loadbar{width:min(320px,60vw);height:2px;background:rgba(255,246,234,.18);border-radius:2px;overflow:hidden}
+#loadbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sun),var(--crimson),var(--blend));transition:width .2s}
+
+/* ---------- film ---------- */
+#film-scroll{position:relative;height:1150vh}
+#stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--soil)}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+#grain,#vig{position:absolute;inset:0;pointer-events:none}
+#vig{background:radial-gradient(120% 90% at 50% 45%,transparent 62%,rgba(16,7,3,.38))}
+#grain{opacity:.16;mix-blend-mode:overlay}
+#fade-out{position:absolute;inset:auto 0 0 0;height:38vh;pointer-events:none;opacity:0;
+  background:linear-gradient(to bottom,transparent,var(--seam))}
+
+/* the filling glass — scroll altimeter */
+#glass-meter{position:absolute;right:clamp(14px,3vw,44px);top:50%;transform:translateY(-50%);z-index:30;
+  display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;transition:color .45s}
+#glass-meter.on-light{color:var(--soil)}
+#glass-meter svg{filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+#glass-meter.on-light svg{filter:drop-shadow(0 1px 6px rgba(255,255,255,.5))}
+#chapter-label{writing-mode:vertical-rl;font-size:11px;letter-spacing:.32em;text-transform:uppercase;font-weight:500;
+  text-shadow:0 1px 12px rgba(0,0,0,.4)}
+#glass-meter.on-light #chapter-label{text-shadow:none}
+
+/* beats */
+.beat{position:absolute;z-index:20;opacity:0;pointer-events:none;max-width:min(560px,82vw)}
+.beat::before{content:"";position:absolute;z-index:-1;inset:-60% -26% -60% -16%;
+  background:radial-gradient(62% 60% at 26% 50%,rgba(10,4,2,.55),rgba(10,4,2,.28) 46%,transparent 76%)}
+.beat h2{font-family:var(--disp);font-weight:560;font-size:clamp(34px,5.4vw,66px);line-height:1.04;color:#fff;
+  letter-spacing:.005em;text-wrap:balance}
+.beat p{margin-top:16px;font-size:clamp(15px,1.6vw,19px);line-height:1.55;color:rgba(255,252,247,.92);font-weight:300;max-width:44ch}
+.beat.left{left:clamp(22px,7vw,110px)}
+.beat.center{left:50%;transform:translateX(-50%);text-align:center}
+.beat.center::before{inset:-60% -20%;background:radial-gradient(60% 60% at 50% 50%,rgba(10,4,2,.5),rgba(10,4,2,.24) 48%,transparent 76%)}
+.beat.mid{top:50%;margin-top:-90px}
+
+#hero-beat h1{font-family:var(--disp);font-weight:640;font-size:clamp(78px,16vw,210px);line-height:.92;color:#fff;letter-spacing:.02em}
+#hero-beat .tag{margin-top:18px;font-size:clamp(17px,2vw,23px);letter-spacing:.05em;color:rgba(255,252,247,.95);font-weight:300}
+#hero-beat .hint{margin-top:34px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,252,247,.75)}
+#hero-beat .hint::after{content:"";display:block;width:1px;height:44px;margin:14px auto 0;
+  background:linear-gradient(to bottom,rgba(255,255,255,.85),transparent);animation:drip 2.2s var(--ease-out) infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}55%{transform:scaleY(1);transform-origin:top}56%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+.finale-cta{display:inline-block;margin-top:28px;pointer-events:auto;text-decoration:none;font-weight:600;font-size:16px;
+  letter-spacing:.06em;color:#fff;background:var(--blend);padding:17px 38px;border-radius:999px;position:relative;overflow:hidden;
+  box-shadow:0 8px 34px rgba(178,58,103,.45);transition:transform .3s var(--ease-out),box-shadow .3s}
+.finale-cta:hover{transform:translateY(-2px);box-shadow:0 14px 44px rgba(178,58,103,.6)}
+.finale-cta::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:left .6s var(--ease-out)}
+.finale-cta:hover::after{left:130%}
+
+/* ---------- after-film ---------- */
+.landing{height:26vh;background:linear-gradient(to bottom,var(--seam),var(--cream))}
+.section{min-height:min(92vh,900px);display:flex;align-items:center;padding:clamp(60px,8vh,110px) clamp(22px,6vw,90px)}
+.wrap{width:100%;max-width:1200px;margin:0 auto}
+.section .wrap>*{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+.section.in .wrap>*{opacity:1;transform:none}
+.section.in .wrap>*:nth-child(2){transition-delay:.09s}
+.section.in .wrap>*:nth-child(3){transition-delay:.18s}
+.section.in .wrap>*:nth-child(4){transition-delay:.27s}
+.kicker{font-size:13px;letter-spacing:.3em;text-transform:uppercase;font-weight:600;color:var(--blend);margin-bottom:22px}
+.section h3{font-family:var(--disp);font-weight:560;font-size:clamp(40px,6vw,76px);line-height:1.02;letter-spacing:.005em;text-wrap:balance}
+
+/* menu */
+#menu .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(16px,2.4vw,30px);margin-top:56px}
+.card{border-radius:22px;padding:34px 30px 30px;color:#fff;min-height:340px;display:flex;flex-direction:column;justify-content:flex-end;
+  position:relative;overflow:hidden;transition:transform .45s var(--ease-out),box-shadow .45s}
+.card:hover{transform:translateY(-8px);box-shadow:0 22px 54px rgba(36,21,17,.22)}
+.card .orb{position:absolute;top:-70px;right:-70px;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,rgba(255,255,255,.5),rgba(255,255,255,.08) 55%,transparent 72%);pointer-events:none}
+.card h4{font-family:var(--disp);font-weight:600;font-size:30px;line-height:1.05}
+.card .ing{margin:12px 0 20px;font-size:15px;font-weight:300;line-height:1.5;color:rgba(255,255,255,.9)}
+.card .price{font-family:var(--disp);font-size:26px;font-weight:560;border-top:1px solid rgba(255,255,255,.35);padding-top:16px}
+.card.mango{background:linear-gradient(150deg,#FFC55E,#F08A1D)}
+.card.berry{background:linear-gradient(150deg,#F0546A,#C41F38)}
+.card.violet{background:linear-gradient(150deg,#7A5BD0,#432B8A)}
+.card.parade{background:linear-gradient(150deg,#D4557F 0%,#B23A67 55%,#7E2E60 100%)}
+.card.parade .badge{position:absolute;top:24px;left:26px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;
+  font-weight:600;background:rgba(255,255,255,.2);padding:7px 13px;border-radius:999px;backdrop-filter:blur(4px)}
+
+/* story */
+#story{background:var(--soil);color:var(--cream)}
+#story .kicker{color:var(--sun)}
+#story h3 em{font-style:italic;color:var(--sun)}
+#story .man{margin-top:34px;font-size:clamp(17px,2vw,21px);font-weight:300;line-height:1.75;max-width:62ch;color:rgba(255,246,234,.88)}
+#story .rule{margin-top:44px;display:flex;gap:clamp(20px,4vw,64px);flex-wrap:wrap}
+#story .rule div{font-size:14px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:rgba(255,246,234,.66);
+  padding-top:16px;border-top:1px solid rgba(255,246,234,.25);min-width:150px}
+
+/* order */
+#order{text-align:center}
+#order .wrap{max-width:760px}
+#order .big-cta{display:inline-block;margin-top:40px;text-decoration:none;font-weight:600;font-size:18px;letter-spacing:.05em;
+  color:#fff;background:var(--blend);padding:22px 54px;border-radius:999px;position:relative;overflow:hidden;
+  box-shadow:0 10px 40px rgba(178,58,103,.4);transition:transform .3s var(--ease-out),box-shadow .3s}
+#order .big-cta:hover{transform:translateY(-3px);box-shadow:0 18px 54px rgba(178,58,103,.55)}
+#order .big-cta::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;transform:skewX(-22deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:left .6s var(--ease-out)}
+#order .big-cta:hover::after{left:130%}
+#order .find{margin-top:34px;font-size:16px;font-weight:300;line-height:1.7;color:rgba(36,21,17,.75)}
+
+/* footer */
+footer{background:var(--soil);color:rgba(255,246,234,.8);padding:54px clamp(22px,6vw,90px);
+  display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
+footer .fbrand{display:flex;align-items:center;gap:10px;color:var(--cream)}
+.socials{display:flex;gap:22px}
+.socials a{color:rgba(255,246,234,.8);transition:color .3s}
+.socials a:hover{color:var(--sun)}
+footer small{font-size:13px;font-weight:300;letter-spacing:.04em}
+
+@media (max-width:768px){
+  .beat.left{left:22px;right:78px}
+  #glass-meter{right:12px}
+  .main-nav a:not(:last-child){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .section .wrap>*{opacity:1;transform:none;transition:none}
+  #hero-beat .hint::after{animation:none}
+  .card,.finale-cta,#order .big-cta{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="word">R<em>I</em>PE</div>
+  <div id="loadbar"><i></i></div>
+</div>
+
+<header class="site-header" id="hdr">
+  <a class="brand" href="#top" aria-label="RIPE home">
+    <svg width="92" height="34" viewBox="0 0 92 34" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RIPE">
+      <text x="0" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" letter-spacing="1" fill="currentColor">R</text>
+      <text x="24" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" fill="currentColor">I</text>
+      <circle cx="29" cy="5.4" r="4.2" fill="#FFB53C"/>
+      <text x="38" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" fill="currentColor">P</text>
+      <text x="60" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" fill="currentColor">E</text>
+    </svg>
+  </a>
+  <nav class="main-nav">
+    <a href="#menu">Menu</a>
+    <a href="#story">Story</a>
+    <a href="#order">Order</a>
+  </nav>
+</header>
+
+<div id="film-scroll">
+  <div id="stage">
+    <canvas id="film"></canvas>
+    <div id="grain"></div>
+    <div id="vig"></div>
+    <div id="fade-out"></div>
+
+    <div id="glass-meter" aria-hidden="true">
+      <svg width="46" height="120" viewBox="0 0 46 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs><clipPath id="gclip"><path d="M8 6 H38 L34 112 Q34 116 30 116 H16 Q12 116 12 112 Z"/></clipPath></defs>
+        <rect id="gfill" x="4" y="116" width="38" height="0" fill="#FFB53C" clip-path="url(#gclip)"/>
+        <path d="M8 6 H38 L34 112 Q34 116 30 116 H16 Q12 116 12 112 Z" stroke="currentColor" stroke-width="2.4" fill="none"/>
+        <line x1="27" y1="2" x2="36" y2="-14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <div id="chapter-label">The Mango</div>
+    </div>
+
+    <div class="beat center mid" id="hero-beat" data-in="-0.1" data-peak="0" data-out="0.085">
+      <h1>RIPE</h1>
+      <p class="tag">Fruit, at full volume.</p>
+      <p class="hint">Pour</p>
+    </div>
+
+    <div class="beat left mid" data-in="0.13" data-peak="0.185" data-out="0.24">
+      <h2>No syrups. No powders. No apologies.</h2>
+      <p>Everything in your cup was alive this morning. Picked ripe, kept cold, blended within the hour.</p>
+    </div>
+
+    <div class="beat left mid" data-in="0.30" data-peak="0.36" data-out="0.42">
+      <h2>Grown, not made.</h2>
+      <p>We buy from four farms and zero factories. Every strawberry earned its place in this cup.</p>
+    </div>
+
+    <div class="beat left mid" data-in="0.48" data-peak="0.54" data-out="0.60">
+      <h2>Indulgence you can pronounce.</h2>
+      <p>Three ingredients on a big day. All of them fruit.</p>
+    </div>
+
+    <div class="beat center mid" data-in="0.65" data-peak="0.71" data-out="0.77">
+      <h2>Blended loud.</h2>
+      <p>Order The Parade and hear the bar go quiet for four seconds.</p>
+    </div>
+
+    <div class="beat left mid" data-in="0.87" data-peak="0.94" data-out="2">
+      <h2>Meet your first sip.</h2>
+      <p>Cold glass, paper straw, sunlight optional but likely.</p>
+      <a class="finale-cta" href="#menu">See the menu</a>
+    </div>
+  </div>
+</div>
+
+<div class="landing"></div>
+
+<section class="section" id="menu">
+  <div class="wrap">
+    <div class="kicker">The lineup</div>
+    <h3>Four cups. One rule: fruit first.</h3>
+    <div class="cards">
+      <div class="card mango"><div class="orb"></div>
+        <h4>Mango Hour</h4>
+        <p class="ing">Alphonso mango · passionfruit · lime</p>
+        <div class="price">£6.50</div>
+      </div>
+      <div class="card berry"><div class="orb"></div>
+        <h4>Berry Riot</h4>
+        <p class="ing">Strawberry · watermelon · mint</p>
+        <div class="price">£6.50</div>
+      </div>
+      <div class="card violet"><div class="orb"></div>
+        <h4>Violet Skies</h4>
+        <p class="ing">Blueberry · blackberry · oat cream</p>
+        <div class="price">£7.00</div>
+      </div>
+      <div class="card parade"><div class="orb"></div>
+        <div class="badge">Signature</div>
+        <h4>The Parade</h4>
+        <p class="ing">Mango · strawberry · blueberry, layered then blended at the bar</p>
+        <div class="price">£7.50</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="story">
+  <div class="wrap">
+    <div class="kicker">The story</div>
+    <h3>We got tired of drinks that <em>taste like the label.</em></h3>
+    <p class="man">RIPE started with a blender, a market stall, and a grudge against "natural flavouring."
+      The recipe never got more complicated: buy fruit at its loudest, keep it cold, blend it the moment you order.
+      No concentrate, no juice-from-the-back-room, nothing that needs a chemistry degree to pronounce.
+      If a fruit isn't in season, it isn't on the menu — come back when it's ready. It's worth it.</p>
+    <div class="rule">
+      <div>Picked ripe</div>
+      <div>Blended to order</div>
+      <div>In season or off menu</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="order">
+  <div class="wrap">
+    <div class="kicker">Order</div>
+    <h3>The blender's already cold.</h3>
+    <a class="big-cta" href="mailto:hello@ripe.bar?subject=Order%20ahead">Order ahead</a>
+    <p class="find">12 Market Row · open 7–7, every day<br>
+      or walk in and point at a fruit — we'll take it from there.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="fbrand">
+    <svg width="74" height="28" viewBox="0 0 92 34" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RIPE">
+      <text x="0" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" letter-spacing="1" fill="currentColor">R</text>
+      <text x="24" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" fill="currentColor">I</text>
+      <circle cx="29" cy="5.4" r="4.2" fill="#FFB53C"/>
+      <text x="38" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" fill="currentColor">P</text>
+      <text x="60" y="27" font-family="Fraunces,serif" font-weight="640" font-size="30" fill="currentColor">E</text>
+    </svg>
+  </div>
+  <div class="socials">
+    <a href="https://instagram.com/ripe.bar" aria-label="RIPE on Instagram" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.8.07 1.2.05 1.8.24 2.2.4.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.35 1.05.4 2.24.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.05 1.18-.24 1.82-.4 2.24-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.05.35-2.24.4-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-1.18-.05-1.82-.24-2.24-.4a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.35-1.05-.4-2.24C2.2 15.6 2.2 15.2 2.2 12s0-3.58.07-4.85c.05-1.18.24-1.82.4-2.24.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.05-.35 2.24-.4C8.4 2.2 8.8 2.2 12 2.2Zm0 1.8c-3.15 0-3.52 0-4.76.07-1.15.05-1.77.24-2.19.4-.55.22-.94.47-1.35.88-.41.41-.67.8-.88 1.35-.16.42-.35 1.04-.4 2.19-.07 1.24-.07 1.61-.07 4.76s0 3.52.07 4.76c.05 1.15.24 1.77.4 2.19.22.55.47.94.88 1.35.41.41.8.67 1.35.88.42.16 1.04.35 2.19.4 1.24.07 1.61.07 4.76.07s3.52 0 4.76-.07c1.15-.05 1.77-.24 2.19-.4.55-.22.94-.47 1.35-.88.41-.41.67-.8.88-1.35.16-.42.35-1.04.4-2.19.07-1.24.07-1.61.07-4.76s0-3.52-.07-4.76c-.05-1.15-.24-1.77-.4-2.19a3.5 3.5 0 0 0-.88-1.35 3.5 3.5 0 0 0-1.35-.88c-.42-.16-1.04-.35-2.19-.4-1.24-.07-1.61-.07-4.76-.07Zm0 3.06a4.94 4.94 0 1 1 0 9.88 4.94 4.94 0 0 1 0-9.88Zm0 1.8a3.14 3.14 0 1 0 0 6.28 3.14 3.14 0 0 0 0-6.28Zm5.15-3.13a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Z"/></svg>
+    </a>
+    <a href="https://tiktok.com/@ripe.bar" aria-label="RIPE on TikTok" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.9 2.9 0 1 1-2.31-2.84v-3.5a6.37 6.37 0 1 0 5.76 6.34V8.87a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.3Z"/></svg>
+    </a>
+    <a href="https://x.com/ripebar" aria-label="RIPE on X" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.64 7.58H.47l8.6-9.83L0 1.15h7.6l5.24 6.93ZM17.6 20.64h2.04L6.49 3.24H4.3Z"/></svg>
+    </a>
+  </div>
+  <small>© 2026 RIPE · hello@ripe.bar</small>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- config ---------- */
+var FRAME_COUNT = 601, FPS = 24;
+var FRAME = function(i){ return "frames/f_" + String(i+1).padStart(4,"0") + ".jpg"; };
+var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- dev contract ---------- */
+var JUMP = new URLSearchParams(location.search).get("jump");
+history.scrollRestoration = "manual";           /* the film always opens at frame zero */
+if (JUMP === null) scrollTo(0, 0);
+window.__ready = false;
+
+/* ---------- canvas ---------- */
+var canvas = document.getElementById("film"), ctx = canvas.getContext("2d");
+var cw=0, ch=0;
+function resize(){
+  cw = innerWidth; ch = innerHeight;           /* DPR capped at 1.0 — source is 1024w */
+  canvas.width = cw; canvas.height = ch;
+  drawFrame(displayed, true);
+}
+addEventListener("resize", resize);
+
+/* ---------- frame store: images + ImageBitmap sliding window ---------- */
+var images = new Array(FRAME_COUNT), loaded = 0, pumpIdx = 0, INFLIGHT = 0, MAX_INFLIGHT = 10;
+var bitmaps = new Map(), decoding = new Set(), bmpCenter = -999;
+var B_AHEAD = 2.0*FPS, B_KEEP = 2.8*FPS;      /* window sized in seconds of film */
+
+function pump(){
+  while (INFLIGHT < MAX_INFLIGHT && pumpIdx < FRAME_COUNT){
+    (function(i){
+      INFLIGHT++;
+      var im = new Image();
+      im.onload = im.onerror = function(){
+        INFLIGHT--; loaded++;
+        if (im.width) images[i] = im;
+        if (loaded === Math.min(60, FRAME_COUNT)) bootReady();
+        var bar = document.querySelector("#loadbar i");
+        if (bar) bar.style.width = Math.round(100*loaded/FRAME_COUNT) + "%";
+        pump();
+      };
+      im.src = FRAME(i);
+    })(pumpIdx++);
+  }
+}
+function nearestFrame(idx){
+  if (images[idx]) return images[idx];
+  for (var d=1; d<FRAME_COUNT; d++){
+    if (images[idx-d]) return images[idx-d];
+    if (images[idx+d]) return images[idx+d];
+  }
+  return null;
+}
+function ensureBitmaps(center){
+  if (Math.abs(center - bmpCenter) < 3) return;
+  bmpCenter = center;
+  var lo = Math.max(0, center - 8), hi = Math.min(FRAME_COUNT-1, center + B_AHEAD);
+  for (var i=lo; i<=hi; i++){
+    if (bitmaps.has(i) || decoding.has(i) || !images[i]) continue;
+    decoding.add(i);
+    (function(i){
+      createImageBitmap(images[i]).then(function(b){
+        decoding.delete(i);
+        if (Math.abs(i - bmpCenter) > B_KEEP){ b.close(); return; }
+        bitmaps.set(i, b);
+        if (i === displayed) drawFrame(i, true);
+      }).catch(function(){ decoding.delete(i); });
+    })(i);
+  }
+  bitmaps.forEach(function(b, k){
+    if (k < center - B_KEEP || k > center + B_KEEP){ b.close(); bitmaps.delete(k); }
+  });
+}
+
+/* ---------- draw (cover with crop cap, letterbox beyond) ---------- */
+var MAX_CROP = 0.22, displayed = 0;
+function drawFrame(idx, force){
+  if (!force && idx === displayed) return;
+  var src = bitmaps.get(idx) || nearestFrame(idx);
+  if (!src) return;
+  displayed = idx;
+  var w = src.width, h = src.height;
+  var sCover = Math.max(cw/w, ch/h);
+  var crop = 1 - Math.min(cw/(w*sCover), ch/(h*sCover));
+  var s = crop > MAX_CROP ? Math.min(cw/w, ch/h) : sCover;
+  var dw = w*s, dh = h*s;
+  ctx.fillStyle = "#241511"; ctx.fillRect(0,0,cw,ch);
+  ctx.drawImage(src, (cw-dw)/2, (ch-dh)/2, dw, dh);
+}
+
+/* ---------- scroll → progress → playhead ---------- */
+var filmScroll = document.getElementById("film-scroll");
+var current = 0, target = 0, progress = 0, raw = 0;
+function readProgress(){
+  var r = filmScroll.getBoundingClientRect();
+  raw = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight)));
+  /* chapters 1-4 at normal pace (raw 0-0.605), the settle 3x slower (0.605-0.925), then a hold on the glass */
+  progress = raw < 0.605 ? (raw/0.605)*0.85
+           : raw < 0.925 ? 0.85 + ((raw-0.605)/0.32)*0.15
+           : 1;
+  target = progress * (FRAME_COUNT - 1);
+}
+
+/* ---------- beats ---------- */
+var beats = [].map.call(document.querySelectorAll(".beat"), function(el){
+  return { el: el,
+    tin: +el.dataset.in, peak: +el.dataset.peak, tout: +el.dataset.out };
+});
+function beatAlpha(b, p){
+  if (p < b.tin || p > b.tout) return 0;
+  if (p < b.peak) return (p - b.tin) / Math.max(1e-4, b.peak - b.tin);
+  if (b.tout > 1.5) return 1;
+  return 1 - (p - b.peak) / Math.max(1e-4, b.tout - b.peak);
+}
+
+/* ---------- the filling glass ---------- */
+var gfill = document.getElementById("gfill");
+var chapterLabel = document.getElementById("chapter-label");
+var CHAPTERS = ["The Mango","The Strawberry","The Blueberry","The Collision","The Glass"];
+var STOPS = [[255,181,60],[232,56,79],[91,63,168],[154,62,140],[178,58,103]];
+function glassColor(p){
+  var seg = Math.min(3.999, p*4), i = Math.floor(seg), t = seg - i;
+  var a = STOPS[i], b = STOPS[i+1];
+  return "rgb(" + Math.round(a[0]+(b[0]-a[0])*t) + "," + Math.round(a[1]+(b[1]-a[1])*t) + "," + Math.round(a[2]+(b[2]-a[2])*t) + ")";
+}
+function updateGlass(p){
+  var h = Math.round(110 * p);
+  gfill.setAttribute("height", h);
+  gfill.setAttribute("y", 116 - h);
+  gfill.setAttribute("fill", glassColor(p));
+  var ch_ = CHAPTERS[Math.min(4, Math.floor(p*5))];
+  if (chapterLabel.textContent !== ch_) chapterLabel.textContent = ch_;
+}
+
+/* ---------- adaptive chrome ---------- */
+var hdr = document.getElementById("hdr"), meter = document.getElementById("glass-meter");
+var lumaCanvas = document.createElement("canvas"); lumaCanvas.width=16; lumaCanvas.height=4;
+var lumaCtx = lumaCanvas.getContext("2d", { willReadFrequently:true });
+var lastLuma = 0;
+function sampleLuma(now){
+  if (now - lastLuma < 180) return; lastLuma = now;
+  try{
+    lumaCtx.drawImage(canvas, 0, 0, cw, Math.max(1, ch*0.14), 0, 0, 16, 4);
+    var d = lumaCtx.getImageData(0,0,16,4).data, sum=0;
+    for (var i=0;i<d.length;i+=4) sum += 0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2];
+    var onLight = (sum / (d.length/4)) > 138 || filmScroll.getBoundingClientRect().bottom <= innerHeight;
+    hdr.classList.toggle("on-light", onLight);
+    meter.classList.toggle("on-light", onLight);
+  }catch(e){}
+}
+
+/* ---------- grain ---------- */
+(function(){
+  var g = document.createElement("canvas"); g.width = 128; g.height = 128;
+  var gc = g.getContext("2d"), id = gc.createImageData(128,128);
+  for (var i=0;i<id.data.length;i+=4){ var v = 118 + (i*2654435761 % 255 % 96); id.data[i]=id.data[i+1]=id.data[i+2]=v; id.data[i+3]=28; }
+  gc.putImageData(id,0,0);
+  document.getElementById("grain").style.background = "url(" + g.toDataURL() + ")";
+})();
+
+/* ---------- main tick ---------- */
+var fadeOut = document.getElementById("fade-out"), grainEl = document.getElementById("grain"), vigEl = document.getElementById("vig");
+var rafDeltas = [], lastT = 0;
+function tick(now){
+  readProgress();
+  current += (target - current) * (reduced ? 1 : 0.14);
+  if (Math.abs(target-current) < 0.4) current = target;
+  var idx = Math.round(current);
+  ensureBitmaps(idx);
+  drawFrame(idx, false);
+  for (var i=0;i<beats.length;i++){
+    var a = beatAlpha(beats[i], progress);
+    var el = beats[i].el;
+    el.style.opacity = a.toFixed(3);
+    if (!reduced && !el.id) el.style.transform = (el.classList.contains("center") ? "translateX(-50%) " : "") + "translateY(" + ((1-a)*18).toFixed(1) + "px)";
+  }
+  updateGlass(progress);
+  var ramp = Math.max(0, Math.min(1, (raw - 0.94) / 0.06));
+  fadeOut.style.opacity = ramp;
+  grainEl.style.opacity = 0.16 * (1 - ramp);
+  vigEl.style.opacity = 1 - ramp;
+  meter.style.opacity = progress >= 0.999 ? (1 - ramp).toFixed(2) : 1;
+  sampleLuma(now);
+  if (lastT){ rafDeltas.push(now - lastT); if (rafDeltas.length > 240){
+    rafDeltas.sort(function(a,b){return a-b;});
+    console.log("[jank] p95=" + rafDeltas[Math.floor(rafDeltas.length*0.95)].toFixed(1) + "ms max=" + rafDeltas[rafDeltas.length-1].toFixed(1) + "ms");
+    rafDeltas = [];
+  }}
+  lastT = now;
+  requestAnimationFrame(tick);
+}
+
+/* ---------- sections in-view ---------- */
+var io = new IntersectionObserver(function(es){ es.forEach(function(e){
+  if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); }
+});}, { rootMargin:"0px 0px -12% 0px", threshold:0.12 });
+document.querySelectorAll(".section").forEach(function(s){ io.observe(s); });
+
+/* ---------- boot ---------- */
+var booted = false;
+function bootReady(){
+  if (booted) return; booted = true;
+  resize();
+  scrollTo(0, JUMP !== null ? (+JUMP || 0) : 0);
+  readProgress();
+  current = target; ensureBitmaps(Math.round(current)); drawFrame(Math.round(current), true);
+  document.getElementById("loader").classList.add("done");
+  requestAnimationFrame(tick);
+  setTimeout(function(){
+    if (JUMP !== null){ scrollTo(0, +JUMP || 0); readProgress(); current = target; drawFrame(Math.round(current), true); }
+    window.__ready = true;
+  }, 900);
+}
+resize();
+pump();
+})();
+</script>
+</body>
+</html>
